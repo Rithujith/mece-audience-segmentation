@@ -1,0 +1,154 @@
+# MECE Segmentation Rules Configuration
+# Defines the decision tree rules for creating mutually exclusive, collectively exhaustive segments
+
+# Universe Definition
+universe:
+  lookback_days: 7
+  cart_abandonment_filter:
+    enabled: true
+    exclude_test_accounts: true
+    exclude_employees: true
+    min_cart_value: 10.0
+
+# Primary Segmentation Rules (AOV-based)
+primary_splits:
+  avg_order_value:
+    high_threshold: 3000.0    # AOV >= 3000
+    mid_threshold: 1000.0     # 1000 <= AOV < 3000
+    # low: AOV < 1000
+
+# Secondary Segmentation Rules (Engagement-based within AOV tiers)
+secondary_splits:
+  engagement_score:
+    high_threshold: 0.7       # High engagement
+    mid_threshold: 0.5        # Medium engagement
+    # low: engagement < 0.5
+
+# Tertiary Splits (Optional refinements)
+tertiary_splits:
+  days_since_last_order:
+    recent_threshold: 30      # Recent customers
+    lapsed_threshold: 90      # Lapsed customers
+
+  profitability_score:
+    high_threshold: 0.6       # High profitability
+    low_threshold: 0.3        # Low profitability
+
+# Segment Definitions
+# Each segment is defined by a combination of rules
+segments:
+  high_value_engaged:
+    name: "High-Value Engaged Champions"
+    rules:
+      - avg_order_value: ">= 3000"
+      - engagement_score: "> 0.7"
+    priority: 1
+
+  high_value_passive:
+    name: "High-Value Passive Customers"
+    rules:
+      - avg_order_value: ">= 3000"
+      - engagement_score: "<= 0.7"
+    priority: 2
+
+  mid_value_active:
+    name: "Mid-Value Active Buyers"
+    rules:
+      - avg_order_value: ">= 1000 and < 3000"
+      - engagement_score: "> 0.5"
+    priority: 3
+
+  mid_value_browser:
+    name: "Mid-Value Browsers"
+    rules:
+      - avg_order_value: ">= 1000 and < 3000"
+      - engagement_score: "<= 0.5"
+    priority: 4
+
+  budget_conscious_engaged:
+    name: "Budget-Conscious Engaged"
+    rules:
+      - avg_order_value: "< 1000"
+      - engagement_score: "> 0.6"
+    priority: 5
+
+  budget_conscious_passive:
+    name: "Budget-Conscious Passive"
+    rules:
+      - avg_order_value: "< 1000"
+      - engagement_score: ">= 0.3 and <= 0.6"
+    priority: 6
+
+  low_engagement:
+    name: "Low Engagement Browsers"
+    rules:
+      - avg_order_value: "< 1000"
+      - engagement_score: "< 0.3"
+    priority: 7
+
+# Default segment for users who don't fit specific rules
+default_segment:
+  name: "Other Customers"
+  enabled: true
+  priority: 999
+
+# Business Rules and Constraints
+business_rules:
+  # Minimum segment size to be actionable
+  min_segment_size: 500
+
+  # Maximum segment size to maintain precision
+  max_segment_size: 20000
+
+  # If segment is too small, merge into parent or "Other"
+  merge_undersized_segments: true
+
+  # Split oversized segments if possible
+  split_oversized_segments: true
+
+# Data Quality Rules
+data_quality:
+  required_fields:
+    - user_id
+    - avg_order_value
+    - engagement_score
+    - cart_abandoned_date
+    - total_orders
+
+  validation_rules:
+    avg_order_value:
+      min: 0
+      max: 100000
+
+    engagement_score:
+      min: 0.0
+      max: 1.0
+
+    total_orders:
+      min: 0
+      max: 1000
+
+# Feature Engineering
+feature_engineering:
+  # Derived features to create during processing
+  derived_features:
+    recency_days:
+      formula: "days_since(cart_abandoned_date)"
+
+    engagement_tier:
+      formula: "categorize(engagement_score, [0.3, 0.6, 0.8])"
+      labels: ["Low", "Medium", "High", "Very High"]
+
+    aov_tier:
+      formula: "categorize(avg_order_value, [500, 1000, 2000, 5000])"
+      labels: ["Very Low", "Low", "Medium", "High", "Premium"]
+
+    customer_value_score:
+      formula: "avg_order_value * total_orders * engagement_score"
+
+# Output Configuration
+output:
+  include_segment_rules: true
+  include_user_lists: false  # Set to true to export user IDs per segment
+  include_summary_stats: true
+  export_formats: ["csv", "json"]

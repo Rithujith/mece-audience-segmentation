@@ -1,0 +1,189 @@
+# Scoring Weights Configuration
+# Defines weights and parameters for multi-dimensional segment scoring
+
+# Overall Score Composition
+# These weights determine how different scoring dimensions contribute to the final segment score
+overall_weights:
+  conversion_potential: 0.35    # Weight for likelihood to convert
+  profitability: 0.30          # Weight for profit potential
+  lift_vs_control: 0.20        # Weight for expected campaign lift
+  size_factor: 0.10            # Weight for segment size considerations
+  strategic_fit: 0.05          # Weight for business strategic alignment
+
+# Conversion Potential Scoring
+conversion_potential:
+  # Base factors that influence conversion likelihood
+  factors:
+    engagement_score:
+      weight: 0.40
+      scale: "linear"           # linear, log, exponential
+      min_value: 0.0
+      max_value: 1.0
+
+    recency_factor:
+      weight: 0.30
+      decay_rate: 0.05          # How quickly conversion probability decays over time
+      max_days: 30              # Days after which probability approaches zero
+
+    historical_conversion_rate:
+      weight: 0.20
+      baseline: 0.15            # Industry baseline conversion rate
+      boost_factor: 2.0         # Maximum boost for high-converting segments
+
+    cart_abandonment_rate:
+      weight: 0.10
+      inverse: true             # Lower abandonment rate = higher conversion potential
+      scale: "inverse_linear"
+
+  # Conversion probability calculation method
+  calculation_method: "weighted_harmonic_mean"  # weighted_average, weighted_harmonic_mean, multiplicative
+
+# Profitability Scoring
+profitability:
+  factors:
+    avg_order_value:
+      weight: 0.50
+      normalization: "percentile"  # percentile, z_score, min_max
+      outlier_cap: 95              # Cap extreme values at 95th percentile
+
+    margin_potential:
+      weight: 0.25
+      # Margin rates by AOV tier
+      margin_by_aov:
+        high_aov: 0.35      # AOV > 3000
+        mid_aov: 0.28       # 1000 <= AOV <= 3000
+        low_aov: 0.20       # AOV < 1000
+
+    customer_lifetime_value:
+      weight: 0.15
+      projection_months: 12       # Project CLV over 12 months
+      discount_rate: 0.02         # Monthly discount rate
+
+    repeat_purchase_probability:
+      weight: 0.10
+      factors:
+        total_orders: 0.6
+        days_since_last_order: 0.4
+
+# Lift vs Control Estimation
+lift_estimation:
+  # Baseline metrics for control group estimation
+  baseline_metrics:
+    conversion_rate: 0.12        # Expected control group conversion rate
+    avg_order_value: 850         # Expected control group AOV
+
+  # Factors that influence campaign lift
+  lift_factors:
+    segment_engagement:
+      weight: 0.40
+      # Higher engagement = higher lift potential
+      high_engagement_multiplier: 1.8
+      low_engagement_multiplier: 0.8
+
+    price_sensitivity:
+      weight: 0.25
+      # Based on cart abandonment patterns and AOV vs cart value ratio
+      calculation: "cart_value_to_aov_ratio"
+      sensitive_threshold: 0.7    # If cart_value/AOV < 0.7, price sensitive
+
+    channel_responsiveness:
+      weight: 0.20
+      # Based on historical email open rates and site visit patterns
+      email_weight: 0.6
+      site_visits_weight: 0.4
+
+    recency_urgency:
+      weight: 0.15
+      # More recent abandoners have higher lift potential
+      peak_lift_days: 1          # Maximum lift at 1 day
+      decay_rate: 0.08           # Daily decay rate
+
+  # Lift calculation bounds
+  min_lift: 0.05               # Minimum expected lift (5%)
+  max_lift: 0.30               # Maximum expected lift (30%)
+
+# Size Factor Scoring
+size_factor:
+  # Optimal segment size considerations
+  optimal_size_range:
+    min_optimal: 2000          # Segments below this get penalty
+    max_optimal: 15000         # Segments above this get penalty
+
+  # Penalties for non-optimal sizes
+  undersized_penalty:
+    threshold: 1000            # Below this size, apply penalty
+    penalty_rate: 0.1          # 10% penalty per 100 users below threshold
+
+  oversized_penalty:
+    threshold: 20000           # Above this size, apply penalty
+    penalty_rate: 0.05         # 5% penalty per 1000 users above threshold
+
+  # Bonus for segments in sweet spot
+  sweet_spot_bonus:
+    min_size: 3000
+    max_size: 12000
+    bonus_multiplier: 1.1      # 10% bonus for optimal size
+
+# Strategic Fit Scoring
+strategic_fit:
+  # Business priority scoring
+  business_priorities:
+    high_value_retention:
+      weight: 0.40
+      aov_threshold: 2000       # Prioritize customers with AOV > 2000
+
+    engagement_building:
+      weight: 0.30
+      engagement_threshold: 0.5  # Focus on medium-to-high engagement
+
+    new_customer_activation:
+      weight: 0.20
+      days_since_registration_threshold: 90  # Recent customers
+
+    cost_efficiency:
+      weight: 0.10
+      # Favor segments with lower acquisition costs
+      preferred_channels: ["Organic", "Email", "Direct"]
+
+# Score Normalization and Calibration
+normalization:
+  # Method for normalizing scores across dimensions
+  method: "min_max_scaling"     # min_max_scaling, z_score, percentile_rank
+
+  # Score bounds after normalization
+  min_score: 0.0
+  max_score: 1.0
+
+  # Calibration against known benchmarks
+  calibration:
+    enabled: true
+    benchmark_segments:
+      # Known high-performing segment characteristics
+      high_performer:
+        min_overall_score: 0.75
+        expected_conversion_rate: 0.25
+        expected_lift: 0.18
+
+      medium_performer:
+        min_overall_score: 0.55
+        expected_conversion_rate: 0.18
+        expected_lift: 0.12
+
+# Advanced Scoring Options
+advanced_options:
+  # Handle missing values
+  missing_value_handling:
+    engagement_score: "median"    # Use median for missing engagement
+    profitability_score: "mean"  # Use mean for missing profitability
+    email_open_rate: 0.25        # Default email open rate
+
+  # Outlier handling
+  outlier_handling:
+    method: "winsorize"          # winsorize, remove, cap
+    percentile_bounds: [5, 95]   # Cap at 5th and 95th percentiles
+
+  # Dynamic weight adjustment
+  dynamic_weights:
+    enabled: false               # Enable context-aware weight adjustment
+    seasonality_factor: true     # Adjust for seasonal patterns
+    business_cycle_factor: true  # Adjust based on business performance

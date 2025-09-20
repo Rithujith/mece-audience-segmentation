@@ -1,0 +1,197 @@
+# Constraints Configuration
+# Defines business constraints and validation rules for MECE segmentation
+
+# Segment Size Constraints
+segment_size:
+  # Minimum viable segment size for actionable marketing campaigns
+  min_size: 500
+  min_size_rationale: "Below 500 users, campaign setup costs exceed potential ROI"
+
+  # Maximum segment size to maintain targeting precision
+  max_size: 20000
+  max_size_rationale: "Above 20,000 users, segments become too broad for precise targeting"
+
+  # Optimal size range for best performance
+  optimal_range:
+    min: 2000
+    max: 15000
+    rationale: "Sweet spot for campaign efficiency and personalization"
+
+  # Actions when constraints are violated
+  violation_actions:
+    undersized:
+      action: "merge_to_parent"     # merge_to_parent, merge_to_other, remove
+      merge_priority: "similar_characteristics"
+
+    oversized:
+      action: "split_further"       # split_further, sample, keep_as_is
+      split_method: "engagement_based"
+      max_splits: 3
+
+# MECE Validation Constraints
+mece_validation:
+  # Mutual Exclusivity Requirements
+  mutual_exclusivity:
+    tolerance: 0.0               # 0% overlap allowed between segments
+    check_user_overlap: true     # Verify no user appears in multiple segments
+    check_rule_overlap: true     # Verify segment rules don't overlap
+
+  # Collective Exhaustiveness Requirements
+  collective_exhaustiveness:
+    coverage_requirement: 1.0    # 100% of universe must be covered
+    allow_other_segment: true    # Allow "Other" bucket for edge cases
+    max_other_segment_size: 0.15 # Max 15% of users in "Other" segment
+
+  # Validation Actions
+  validation_actions:
+    on_overlap_detected:
+      action: "auto_resolve"     # auto_resolve, manual_review, error
+      resolution_method: "priority_based"  # priority_based, merge, exclude
+
+    on_coverage_gap:
+      action: "create_other_segment"  # create_other_segment, error, ignore
+
+# Business Logic Constraints
+business_logic:
+  # Data Quality Requirements
+  data_quality:
+    required_fields_coverage: 0.95    # 95% of records must have required fields
+    missing_value_threshold: 0.1      # Max 10% missing values per field
+    outlier_detection_enabled: true
+
+  # Temporal Constraints
+  temporal:
+    cart_abandonment_window:
+      min_days: 1                     # Minimum 1 day since abandonment
+      max_days: 7                     # Maximum 7 days since abandonment
+
+    customer_history_requirement:
+      min_days_since_registration: 7  # Must be registered for at least 7 days
+      min_interaction_events: 2       # Must have at least 2 interaction events
+
+  # Value Constraints
+  value_constraints:
+    min_cart_value: 10.0             # Minimum cart value to be included
+    max_cart_value: 50000.0          # Maximum reasonable cart value
+    min_aov: 5.0                     # Minimum average order value
+    max_aov: 100000.0                # Maximum reasonable AOV
+
+# Scoring Constraints
+scoring:
+  # Score Validation
+  score_bounds:
+    conversion_potential: [0.0, 1.0]
+    profitability: [0.0, 1.0]
+    lift_vs_control: [0.0, 0.5]      # Max 50% lift is realistic
+    overall_score: [0.0, 1.0]
+
+  # Minimum Score Thresholds
+  min_thresholds:
+    actionable_segment_score: 0.3     # Segments below this are not actionable
+    high_priority_score: 0.7          # Segments above this are high priority
+
+  # Score Distribution Constraints
+  distribution_constraints:
+    max_high_priority_segments: 5     # Limit number of high-priority segments
+    min_score_variance: 0.1           # Ensure meaningful score differentiation
+
+# Performance Constraints
+performance:
+  # Processing Time Limits
+  max_processing_time:
+    data_loading: 300                 # 5 minutes for data loading
+    segmentation: 600                 # 10 minutes for segmentation
+    scoring: 900                      # 15 minutes for scoring
+    total_pipeline: 1800              # 30 minutes total
+
+  # Memory Usage Constraints
+  memory_limits:
+    max_dataset_size_mb: 2048         # 2GB max dataset size
+    max_segment_memory_mb: 512        # 512MB max per segment
+
+  # Scalability Constraints
+  scalability:
+    max_users: 1000000               # 1M users maximum
+    max_segments: 50                  # 50 segments maximum
+    max_features: 100                 # 100 features maximum
+
+# Output Constraints
+output:
+  # Report Requirements
+  report_requirements:
+    min_segments_for_report: 3        # Need at least 3 segments for meaningful report
+    max_segments_in_summary: 20       # Limit summary to top 20 segments
+    required_export_formats: ["csv"]  # CSV export is mandatory
+
+  # Segment Naming Constraints
+  naming:
+    max_name_length: 50               # Maximum characters in segment name
+    allowed_characters: "alphanumeric_space_dash"
+    forbidden_words: ["test", "debug", "temp"]
+
+  # Campaign Readiness
+  campaign_readiness:
+    min_segments_with_recommendations: 0.8  # 80% of segments must have recommendations
+    required_recommendation_fields:
+      - campaign_timing
+      - discount_strategy
+      - communication_channel
+      - success_metrics
+
+# Compliance and Governance
+compliance:
+  # Data Privacy
+  data_privacy:
+    anonymization_required: true      # All output must be anonymized
+    no_pii_in_segments: true         # No personally identifiable information
+    gdpr_compliance: true            # GDPR compliance required
+
+  # Audit Requirements
+  audit:
+    log_all_decisions: true          # Log all segmentation decisions
+    version_control_rules: true      # Version control all rule changes
+    approval_required_for_changes: false  # Set to true in production
+
+  # Bias Prevention
+  bias_prevention:
+    check_demographic_bias: true     # Check for unintended demographic bias
+    check_geographic_bias: true      # Check for geographic bias
+    fairness_metrics_required: true # Require fairness metrics in output
+
+# Error Handling Constraints
+error_handling:
+  # Tolerance Levels
+  tolerance:
+    data_quality_errors: 0.05        # Allow 5% data quality issues
+    processing_errors: 0.01          # Allow 1% processing errors
+    validation_warnings: 0.1         # Allow 10% validation warnings
+
+  # Fallback Behavior
+  fallbacks:
+    on_segmentation_failure:
+      action: "use_simple_rules"     # use_simple_rules, fail_gracefully, error
+      simple_rules: "aov_based_only"
+
+    on_scoring_failure:
+      action: "use_rule_based_scores" # use_rule_based_scores, equal_scores, error
+
+    on_validation_failure:
+      action: "manual_review"        # manual_review, auto_fix, error
+
+# Environment-Specific Constraints
+environments:
+  development:
+    relaxed_constraints: true        # Allow more flexibility in dev
+    max_users: 100000               # Smaller dataset limits
+    performance_requirements: "relaxed"
+
+  staging:
+    production_like_constraints: true
+    full_validation_required: true
+    performance_requirements: "strict"
+
+  production:
+    strict_validation: true
+    zero_tolerance_errors: true
+    full_audit_logging: true
+    performance_requirements: "strict"
