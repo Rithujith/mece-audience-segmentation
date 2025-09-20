@@ -310,7 +310,7 @@ class DataCleaner:
             # Standardize formats
             cleaned_df = self._standardize_formats(cleaned_df)
 
-        self.logger.logger.info(f"Data cleaning completed. Records: {len(df)} ’ {len(cleaned_df)}")
+        self.logger.logger.info(f"Data cleaning completed. Records: {len(df)} -> {len(cleaned_df)}")
 
         return cleaned_df
 
@@ -489,7 +489,7 @@ class DataValidator:
         final_quality = self.quality_checker.check_data_quality(cleaned_df)
 
         self.logger.logger.info(
-            f"Validation completed. Quality improved: {quality_report['quality_score']:.1f} ’ {final_quality['quality_score']:.1f}"
+            f"Validation completed. Quality improved: {quality_report['quality_score']:.1f} ï¿½ {final_quality['quality_score']:.1f}"
         )
 
         # Log any remaining issues

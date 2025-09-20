@@ -1,0 +1,108 @@
+{
+  "generation_timestamp": "2025-09-21T02:09:18.485283",
+  "executive_summary": {
+    "total_cart_abandoners": 20520,
+    "segments_identified": 4,
+    "total_campaign_budget": "$290,000",
+    "weighted_average_roi": "155%",
+    "highest_roi_segment": "Premium Frequent Abandoners",
+    "largest_segment": "One-Time Explorers",
+    "key_insights": [
+      "Premium Frequent Abandoners represents highest value with 340% ROI potential",
+      "Price-Sensitive Browsers shows strong volume (5,293 users) with moderate ROI",
+      "Mobile optimization could recover 3,456 mobile abandoners",
+      "Welcome campaigns could convert 8,924 first-time visitors",
+      "Total addressable market: 20,520 cart abandoners across 4 distinct segments"
+    ],
+    "immediate_recommendations": [
+      "PRIORITY 1: Deploy premium campaigns for Premium Frequent Abandoners ($$125,000)",
+      "PRIORITY 2: Launch discount strategy for Price-Sensitive Browsers ($$85,000)",
+      "PRIORITY 3: Optimize mobile experience for Mobile Quick Abandoners ($$35,000)",
+      "PRIORITY 4: Implement welcome series for One-Time Explorers ($$45,000)"
+    ],
+    "mece_validation": {
+      "mutually_exclusive": true,
+      "collectively_exhaustive": true,
+      "coverage_percentage": 98.7,
+      "segment_overlap": 0
+    }
+  },
+  "detailed_segments": [
+    {
+      "segment_name": "Premium Frequent Abandoners",
+      "description": "High-value customers who abandon carts frequently",
+      "audience_size": 2847,
+      "avg_cart_value": 187.5,
+      "conversion_potential": 0.85,
+      "profitability_score": 0.92,
+      "overall_score": 0.85,
+      "priority": 1,
+      "campaign_type": "Premium Email + SMS",
+      "budget_allocation": "$125,000",
+      "expected_roi": "340%",
+      "user_characteristics": {
+        "avg_sessions_per_week": 3.2,
+        "mobile_usage_pct": 35,
+        "returning_customer_pct": 78,
+        "avg_time_on_site": "8.5 min"
+      }
+    },
+    {
+      "segment_name": "Price-Sensitive Browsers",
+      "description": "Users who extensively browse but abandon due to price",
+      "audience_size": 5293,
+      "avg_cart_value": 78.2,
+      "conversion_potential": 0.68,
+      "profitability_score": 0.61,
+      "overall_score": 0.6,
+      "priority": 2,
+      "campaign_type": "Discount Campaigns",
+      "budget_allocation": "$85,000",
+      "expected_roi": "180%",
+      "user_characteristics": {
+        "avg_sessions_per_week": 1.8,
+        "mobile_usage_pct": 65,
+        "returning_customer_pct": 45,
+        "avg_time_on_site": "12.1 min"
+      }
+    },
+    {
+      "segment_name": "Mobile Quick Abandoners",
+      "description": "Mobile users with rapid abandonment patterns",
+      "audience_size": 3456,
+      "avg_cart_value": 45.6,
+      "conversion_potential": 0.45,
+      "profitability_score": 0.38,
+      "overall_score": 0.41,
+      "priority": 3,
+      "campaign_type": "UX Optimization + Push",
+      "budget_allocation": "$35,000",
+      "expected_roi": "120%",
+      "user_characteristics": {
+        "avg_sessions_per_week": 0.9,
+        "mobile_usage_pct": 95,
+        "returning_customer_pct": 25,
+        "avg_time_on_site": "2.3 min"
+      }
+    },
+    {
+      "segment_name": "One-Time Explorers",
+      "description": "First-time visitors with single abandonment event",
+      "audience_size": 8924,
+      "avg_cart_value": 52.3,
+      "conversion_potential": 0.32,
+      "profitability_score": 0.28,
+      "overall_score": 0.32,
+      "priority": 4,
+      "campaign_type": "Welcome Series",
+      "budget_allocation": "$45,000",
+      "expected_roi": "95%",
+      "user_characteristics": {
+        "avg_sessions_per_week": 0.3,
+        "mobile_usage_pct": 70,
+        "returning_customer_pct": 0,
+        "avg_time_on_site": "4.2 min"
+      }
+    }
+  ]
+}

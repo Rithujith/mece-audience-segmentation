@@ -1,0 +1,5 @@
+Segment Name,Description,Audience Size,Priority,Overall Score,Conv Potential,Profitability,Avg Cart Value,Recommended Campaign,Budget Allocation,Expected ROI
+High-Value Frequent Abandoners,Users with high cart values who abandon frequently - prime targets,2847,1,0.85,0.85,0.92,187.5,Premium Email + SMS,"$125,000",340%
+Price-Sensitive Browsers,Users who browse extensively but abandon due to price concerns,5293,2,0.6,0.68,0.61,78.2,Discount Email,"$85,000",180%
+Mobile Quick Abandoners,Mobile users who abandon quickly - UX improvement opportunity,3456,3,0.41,0.45,0.38,45.6,Push Notifications,"$35,000",120%
+One-Time Explorers,First-time visitors with single cart abandonment,8924,4,0.32,0.32,0.28,52.3,Welcome Series,"$45,000",95%

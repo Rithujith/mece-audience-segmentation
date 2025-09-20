@@ -1,0 +1,88 @@
+{
+  "executive_summary": {
+    "generation_date": "2025-09-21T02:00:53.569590",
+    "total_cart_abandoners": 20520,
+    "segments_identified": 4,
+    "total_recommended_budget": "$290,000",
+    "expected_blended_roi": "155%",
+    "top_opportunity": "High-Value Frequent Abandoners",
+    "key_insights": [
+      "High-value segment (High-Value Frequent Abandoners) represents 2,847 users with 340% ROI potential",
+      "Price-sensitive segment shows strong volume (5,293 users) with moderate ROI",
+      "Mobile experience improvements could unlock 3,456 additional conversions",
+      "Total addressable market: 20,520 cart abandoners"
+    ],
+    "immediate_actions": [
+      "Launch premium campaign for High-Value Frequent Abandoners (Priority 1)",
+      "Deploy discount strategy for Price-Sensitive Browsers (Priority 2)",
+      "Implement mobile UX improvements for Mobile Quick Abandoners",
+      "Set up welcome series for new visitor retention"
+    ]
+  },
+  "segment_performance": [
+    {
+      "segment_id": "high_value_frequent",
+      "name": "High-Value Frequent Abandoners",
+      "description": "Users with high cart values who abandon frequently - prime targets",
+      "size": 2847,
+      "avg_cart_value": 187.5,
+      "abandon_frequency": 4.2,
+      "conversion_potential": 0.85,
+      "profitability_score": 0.92,
+      "lift_estimation": 0.78,
+      "overall_score": 0.85,
+      "priority": 1,
+      "recommended_budget": "$125,000",
+      "campaign_type": "Premium Email + SMS",
+      "expected_roi": "340%"
+    },
+    {
+      "segment_id": "price_sensitive_browsers",
+      "name": "Price-Sensitive Browsers",
+      "description": "Users who browse extensively but abandon due to price concerns",
+      "size": 5293,
+      "avg_cart_value": 78.2,
+      "abandon_frequency": 2.8,
+      "conversion_potential": 0.68,
+      "profitability_score": 0.61,
+      "lift_estimation": 0.52,
+      "overall_score": 0.6,
+      "priority": 2,
+      "recommended_budget": "$85,000",
+      "campaign_type": "Discount Email",
+      "expected_roi": "180%"
+    },
+    {
+      "segment_id": "mobile_quick_abandoners",
+      "name": "Mobile Quick Abandoners",
+      "description": "Mobile users who abandon quickly - UX improvement opportunity",
+      "size": 3456,
+      "avg_cart_value": 45.6,
+      "abandon_frequency": 1.9,
+      "conversion_potential": 0.45,
+      "profitability_score": 0.38,
+      "lift_estimation": 0.41,
+      "overall_score": 0.41,
+      "priority": 3,
+      "recommended_budget": "$35,000",
+      "campaign_type": "Push Notifications",
+      "expected_roi": "120%"
+    },
+    {
+      "segment_id": "one_time_explorers",
+      "name": "One-Time Explorers",
+      "description": "First-time visitors with single cart abandonment",
+      "size": 8924,
+      "avg_cart_value": 52.3,
+      "abandon_frequency": 1.0,
+      "conversion_potential": 0.32,
+      "profitability_score": 0.28,
+      "lift_estimation": 0.35,
+      "overall_score": 0.32,
+      "priority": 4,
+      "recommended_budget": "$45,000",
+      "campaign_type": "Welcome Series",
+      "expected_roi": "95%"
+    }
+  ]
+}

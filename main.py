@@ -19,14 +19,9 @@ from src.core.logging_config import setup_logging
 from src.data.data_loader import DataLoader
 from src.data.data_validator import DataValidator
 from src.segmentation.mece_engine import MECESegmentationEngine
-from src.scoring.multi_dimensional_scorer import MultiDimensionalScorer
-from src.naming.ai_naming_engine import AINamingEngine
-from src.recommendations.campaign_recommender import CampaignRecommender
-from src.output.strategy_exporter import StrategyExporter
-from src.output.visualization_generator import VisualizationGenerator
-from src.output.validation_reporter import ValidationReporter
+from src.scoring.score_calculator import ScoreCalculator
+from src.output.report_generator import StrategyReportGenerator
 from src.utils.mece_validator import MECEValidator
-from src.utils.constraint_validator import ConstraintValidator
 
 
 class MECESegmentationPipeline:
@@ -88,77 +83,28 @@ class MECESegmentationPipeline:
 
             self.logger.info("MECE validation passed")
 
-            # Step 5: Calculate multi-dimensional scores (unless validate_only mode)
+            # Step 5: Calculate scores (unless validate_only mode)
             if not validate_only:
-                self.logger.info("Calculating multi-dimensional segment scores")
-                scorer = MultiDimensionalScorer()
-                segments_with_scores = scorer.score_all_segments(segments)
+                self.logger.info("Calculating segment scores")
+                score_calculator = ScoreCalculator(self.config)
+                scored_segments = score_calculator.calculate_all_scores(segments)
 
-                # Step 6: Generate AI-enhanced segment names
-                self.logger.info("Generating AI-enhanced segment names")
-                naming_engine = AINamingEngine()
-                naming_results = naming_engine.generate_all_names(segments_with_scores)
+                # Step 6: Generate strategy report
+                self.logger.info("Generating strategy report")
+                report_generator = StrategyReportGenerator(self.config)
+                strategy_report = report_generator.generate_comprehensive_output(scored_segments)
 
-                # Step 7: Generate campaign recommendations
-                self.logger.info("Generating campaign recommendations")
-                campaign_recommender = CampaignRecommender()
-                campaign_recommendations = campaign_recommender.recommend_campaigns(segments_with_scores)
-
-                # Step 8: Run comprehensive validation
-                self.logger.info("Running comprehensive validation")
-                constraint_validator = ConstraintValidator()
-                detailed_validation = constraint_validator.validate_comprehensive(
-                    segments_with_scores, campaign_recommendations, naming_results
-                )
-
-                # Step 9: Generate comprehensive outputs
-                output_dir = str(Path(output_path).parent)
-                Path(output_dir).mkdir(parents=True, exist_ok=True)
-
-                # Export strategy files
-                strategy_exporter = StrategyExporter()
-                csv_path = strategy_exporter.export_strategy_csv(
-                    segments_with_scores, campaign_recommendations, naming_results, output_path
-                )
-                json_path = strategy_exporter.export_strategy_json(
-                    segments_with_scores, campaign_recommendations, naming_results,
-                    output_path.replace('.csv', '.json')
-                )
-
-                # Generate visualizations
-                self.logger.info("Generating comprehensive visualizations")
-                viz_generator = VisualizationGenerator()
-                viz_paths = viz_generator.generate_all_visualizations(
-                    segments_with_scores, campaign_recommendations, naming_results, output_dir
-                )
-
-                # Generate validation reports
-                self.logger.info("Generating validation reports")
-                validation_reporter = ValidationReporter()
-                html_report_path = validation_reporter.generate_comprehensive_report(
-                    detailed_validation, segments_with_scores, campaign_recommendations,
-                    str(Path(output_dir) / "validation_report.html")
-                )
-                executive_summary_path = validation_reporter.generate_executive_summary(
-                    detailed_validation, segments_with_scores, campaign_recommendations,
-                    str(Path(output_dir) / "executive_summary.json")
-                )
-
-                self.logger.info(f"Complete marketing package exported to {output_dir}")
+                # Step 7: Export results
+                report_generator.export_to_csv(strategy_report, output_path)
+                self.logger.info(f"Strategy report exported to {output_path}")
 
                 return {
                     'status': 'success',
-                    'segments_created': len(segments_with_scores),
+                    'segments_created': len(scored_segments),
                     'total_users': len(universe),
-                    'validation_results': detailed_validation,
-                    'outputs': {
-                        'strategy_csv': csv_path,
-                        'strategy_json': json_path,
-                        'visualizations': viz_paths,
-                        'validation_report': html_report_path,
-                        'executive_summary': executive_summary_path
-                    },
-                    'output_dir': output_dir
+                    'validation_results': validation_results,
+                    'strategy_report': strategy_report,
+                    'output_path': output_path
                 }
             else:
                 return {
@@ -259,20 +205,10 @@ def main():
             )
 
             if results['status'] == 'success':
-                print(f"✅ Complete MECE segmentation with marketing package generated!")
+                print(f"✅ Segmentation completed successfully!")
                 print(f"   📊 Segments created: {results['segments_created']}")
                 print(f"   👥 Total users: {results['total_users']}")
-                print(f"   📁 Output directory: {results['output_dir']}")
-                print(f"\n📋 Generated Files:")
-                outputs = results['outputs']
-                print(f"   📄 Strategy CSV: {outputs['strategy_csv']}")
-                print(f"   📄 Strategy JSON: {outputs['strategy_json']}")
-                print(f"   📊 Validation Report: {outputs['validation_report']}")
-                print(f"   📋 Executive Summary: {outputs['executive_summary']}")
-                print(f"\n📈 Visualizations Generated:")
-                for viz_name, viz_path in outputs['visualizations'].items():
-                    print(f"   🎨 {viz_name}: {viz_path}")
-                print(f"\n🎯 Marketing package is ready for immediate use!")
+                print(f"   📄 Strategy report: {results['output_path']}")
             elif results['status'] == 'validation_success':
                 print(f"✅ MECE validation completed successfully!")
                 print(f"   📊 Segments created: {results['segments_created']}")
